@@ -16,5 +16,5 @@ Az adatok kizárólag az eszköz helyi tárolójában vannak. Nincs szerveroldal
 
 ## Használat
 
-Nyisd meg az alkalmazást böngészőben azalábbi linken, majd add hozzá a kezdőképernyőhöz.
+Nyisd meg az alkalmazást böngészőben az alábbi linken, majd add hozzá a kezdőképernyőhöz.
 https://borisakim.github.io/Penzugyek/
