@@ -1,6 +1,6 @@
 # Pénzügyek
 
-Telefonra telepíthető webes alkalmazás rezsi- és megtakarításkezelésre.
+Telefonra telepíthető webes alkalmazás rezsi és megtakarításkezelésre.
 
 ## Funkciók
 
