@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pénzügyek">
+<title>Pénzügyek</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="logo">⌂</div>
+  <div><h1>Pénzügyek</h1><p>rezsi · megtakarítás</p></div>
+  <div id="status" role="status"></div>
+</header>
+<div class="module-switch" role="tablist">
+  <button id="mod-rezsi" class="active">Rezsi</button>
+  <button id="mod-megtakaritas">Megtakarítás</button>
+</div>
+<main id="app"></main>
+<nav class="bottom" id="bottomNav"></nav>
+<dialog id="editDialog"></dialog>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<script src="app.js"></script>
+</body>
+</html>
