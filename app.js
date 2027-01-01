@@ -85,13 +85,13 @@ function rezsiView(){
   const key=ym(sel.y,sel.m),entries=state.entries.filter(e=>e.datum.startsWith(key)).sort((a,b)=>b.datum.localeCompare(a.datum)||b.id-a.id);
   const f=fixedFor(key),rezsi=entries.reduce((a,e)=>a+ +e.osszeg,0),total=rezsi+ +f.berleti_dij+ +f.kozos_koltseg+ +state.settings.gaz_alapar;
   const active=new Set(state.entries.filter(e=>e.ev===sel.y).map(e=>e.honap));
-  const quota=(meter,quotaVal,elevated)=>{const used=annualConsumption(sel.y,meter),pct=quotaVal?used/quotaVal*100:0;return`<div class="inner"><div class="row"><strong>${NAMES[meter]}</strong><strong class="auto" style="color:${pct>=100?"#ef4444":pct>=80?"#fbbf24":"#f4f6ff"}">${pct.toFixed(1).replace(".",",")}%</strong></div><div class="bar"><i style="width:${Math.min(100,pct)}%;background:linear-gradient(90deg,${pct>=100?"#ef4444":pct>=80?"#fbbf24":COLORS[meter]},#6d5cff)"></i></div><p class="muted">${num(used)} / ${num(quotaVal)} ${UNITS[meter]} · még ${num(Math.max(0,quotaVal-used))} ${UNITS[meter]}<br>Keret felett: ${num(elevated)} Ft/${UNITS[meter]}</p></div>`;};
-  return`<section class="hero"><div class="sect">${MONTHS[sel.m-1]}i végösszeg · ${sel.y}</div><div class="big">${ft(total)}</div><div>Rezsi: ${ft(rezsi)} · Gáz alapár: ${ft(state.settings.gaz_alapar)}<br>Bérleti díj: ${ft(f.berleti_dij)} · Közös költség: ${ft(f.kozos_koltseg)}</div></section>
-  <section class="card"><div class="sect">Rezsivédett éves keret (${sel.y})</div><div class="grid grid2" style="margin-top:10px">${quota("Villany",state.settings.eves_keret_villany,state.settings.emelt_ar_villany)}${quota("Gaz",state.settings.eves_keret_gaz,state.settings.emelt_ar_gaz)}</div></section>
+  const quota=(meter,quotaVal,elevated)=>{const used=annualConsumption(sel.y,meter),pct=quotaVal?used/quotaVal*100:0;return`<div class="inner"><div class="row"><strong>${NAMES[meter]}</strong><strong class="auto" style="color:${pct>=100?"#ef4444":pct>=80?"#fbbf24":"#f4f6ff"}">${pct.toFixed(1).replace(".",",")}%</strong></div><div class="bar"><i style="width:${Math.min(100,pct)}%;background:linear-gradient(90deg,${pct>=100?"#ef4444":pct>=80?"#fbbf24":COLORS[meter]},#6d5cff)"></i></div><p class="muted quota-text">${num(used)}/${num(quotaVal)} ${UNITS[meter]} · még ${num(Math.max(0,quotaVal-used))}<br>felett ${num(elevated)} Ft/${UNITS[meter]}</p></div>`;};
+  return`<section class="hero"><div class="sect">${MONTHS[sel.m-1]}i végösszeg · ${sel.y}</div><div class="big">${ft(total)}</div><div class="hero-text">Rezsi: ${ft(rezsi)} · Gáz alapár: ${ft(state.settings.gaz_alapar)}<br>Bérleti díj: ${ft(f.berleti_dij)} · Közös költség: ${ft(f.kozos_koltseg)}</div></section>
+  <section class="card"><div class="sect">Rezsivédett éves keret (${sel.y})</div><div class="grid grid2 quota-grid">${quota("Villany",state.settings.eves_keret_villany,state.settings.emelt_ar_villany)}${quota("Gaz",state.settings.eves_keret_gaz,state.settings.emelt_ar_gaz)}</div></section>
   <section class="card"><div class="sect">Új bejegyzés</div>
-    <div class="grid grid3"><div><label>Év</label><input id="r-ev" inputmode="numeric" value="${sel.y}"></div><div><label>Hónap</label><input id="r-honap" inputmode="numeric" value="${sel.m}"></div><div><label>Nap</label><input id="r-nap" inputmode="numeric" value="${today.getDate()}"></div></div>
-    <div class="grid grid3">${METERS.map(m=>`<div class="inner"><strong>${ICONS[m]} ${NAMES[m]} (${UNITS[m]})</strong><label>Fogyasztás</label><input id="r-${m}" inputmode="decimal" placeholder="0"><p class="muted">${ft(state.prices[m])}/${UNITS[m]}</p></div>`).join("")}</div>
-    <button class="primary" data-act="rezsi-save" style="width:100%;margin-top:10px">MENTÉS</button></section>
+    <div class="grid date-row"><div><label>Év</label><input id="r-ev" inputmode="numeric" enterkeyhint="done" autocomplete="off" value="${sel.y}"></div><div><label>Hónap</label><input id="r-honap" inputmode="numeric" enterkeyhint="done" autocomplete="off" value="${sel.m}"></div><div><label>Nap</label><input id="r-nap" inputmode="numeric" enterkeyhint="done" autocomplete="off" value="${today.getDate()}"></div></div>
+    <div class="grid meters">${METERS.map(m=>`<div class="inner meter"><strong>${ICONS[m]} ${NAMES[m]}</strong><span class="muted unit">${UNITS[m]}</span><input id="r-${m}" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0" aria-label="${NAMES[m]} fogyasztás"><p class="muted price">${ft(state.prices[m])}/${UNITS[m]}</p></div>`).join("")}</div>
+    <div class="sticky-save"><button class="primary" data-act="rezsi-save">MENTÉS</button></div></section>
   <section class="card">${monthPicker(sel,"r",active)}
     ${entries.length?entries.map(e=>`<div class="entry"><span class="dot" style="background:${COLORS[e.mero]}"></span><div class="grow"><strong>${NAMES[e.mero]}</strong> <span class="muted">${num(e.fogyasztas)} ${UNITS[e.mero]}</span><br><strong>${ft(e.osszeg)}</strong></div><button class="small" data-act="rezsi-edit" data-id="${e.id}">Módosít</button><button class="small danger" data-act="rezsi-del" data-id="${e.id}">Töröl</button></div>`).join(""):`<p class="muted">Erre a hónapra még nincs bejegyzés.</p>`}
   </section>`;
@@ -156,12 +156,12 @@ function savingsView(){
   const yearNet=txs.filter(t=>t.ev===mSel.y).reduce((a,t)=>a+(t.tipus==="befizetes"?+t.osszeg:-t.osszeg),0);
   const pct=goal?yearNet/goal*100:0,active=new Set(txs.filter(t=>t.ev===mSel.y).map(t=>t.honap));
   const monthTxs=txs.filter(t=>t.datum.startsWith(key)).sort((a,b)=>b.datum.localeCompare(a.datum)||b.id-a.id);
-  return`<section class="hero"><div class="sect">Teljes félretett vagyon</div><div class="big">${ft(balance)}</div><div>Nyitó egyenleg: ${ft(state.savings.openingBalance)} · Összes nettó: ${signed(net)}<br>Kiválasztott hónap: ${signed(h.netto)} (+${ft(h.befizetes)} / -${ft(h.kivet)})</div></section>
+  return`<section class="hero"><div class="sect">Teljes félretett vagyon</div><div class="big">${ft(balance)}</div><div class="hero-text">Nyitó egyenleg: ${ft(state.savings.openingBalance)} · Összes nettó: ${signed(net)}<br>Kiválasztott hónap: ${signed(h.netto)} (+${ft(h.befizetes)} / -${ft(h.kivet)})</div></section>
   <section class="card"><div class="row"><div class="sect">${mSel.y}-os éves megtakarítási cél</div><strong class="auto ${pct>=100?"green":""}">${pct.toFixed(1).replace(".",",")}%</strong></div>
-  <div class="bar"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></div><p class="muted">${ft(yearNet)} félretéve · Cél: ${ft(goal)} · Hátralévő: ${ft(Math.max(0,goal-yearNet))}<br>Éves havi átlag: ${ft(yearNet/Math.max(1,mSel.m))}/hó</p></section>
-  <section class="card"><div class="sect">Új tétel</div><div class="grid grid3"><div><label>Év</label><input id="m-ev" inputmode="numeric" value="${mSel.y}"></div><div><label>Hónap</label><input id="m-honap" inputmode="numeric" value="${mSel.m}"></div><div><label>Nap</label><input id="m-nap" inputmode="numeric" value="${today.getDate()}"></div></div>
-  <label>Összeg (Ft)</label><input id="m-osszeg" inputmode="decimal"><label>Megjegyzés</label><input id="m-megjegyzes" placeholder="pl. Fizetés, bónusz">
-  <div class="row" style="margin-top:10px"><button class="primary" data-act="m-save" data-v="befizetes">+ BEFIZETÉS</button><button class="danger" data-act="m-save" data-v="kivet">— KIVÉT</button></div></section>
+  <div class="bar"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></div><p class="muted quota-text">${ft(yearNet)} félretéve · Cél: ${ft(goal)} · Hátralévő: ${ft(Math.max(0,goal-yearNet))}<br>Éves havi átlag: ${ft(yearNet/Math.max(1,mSel.m))}/hó</p></section>
+  <section class="card"><div class="sect">Új tétel</div><div class="grid date-row"><div><label>Év</label><input id="m-ev" inputmode="numeric" enterkeyhint="done" autocomplete="off" value="${mSel.y}"></div><div><label>Hónap</label><input id="m-honap" inputmode="numeric" enterkeyhint="done" autocomplete="off" value="${mSel.m}"></div><div><label>Nap</label><input id="m-nap" inputmode="numeric" enterkeyhint="done" autocomplete="off" value="${today.getDate()}"></div></div>
+  <label>Összeg (Ft)</label><input id="m-osszeg" inputmode="decimal" enterkeyhint="done" autocomplete="off"><label>Megjegyzés</label><input id="m-megjegyzes" enterkeyhint="done" autocomplete="off" placeholder="pl. Fizetés, bónusz">
+  <div class="sticky-save row"><button class="primary" data-act="m-save" data-v="befizetes">+ BEFIZETÉS</button><button class="danger" data-act="m-save" data-v="kivet">— KIVÉT</button></div></section>
   <section class="card">${monthPicker(mSel,"m",active)}<p><strong class="${h.netto>=0?"green":"red"}">${signed(h.netto)}</strong></p>
   ${monthTxs.length?monthTxs.map(t=>{const dep=t.tipus==="befizetes";return`<div class="entry"><div class="grow"><strong class="${dep?"green":"red"}">${esc(t.megjegyzes||(dep?"Befizetés":"Kivét"))}</strong><br><span class="${dep?"green":"red"}">${dep?"+":"-"}${ft(t.osszeg)}</span></div><button class="small" data-act="m-edit" data-id="${t.id}">Módosít</button><button class="small danger" data-act="m-del" data-id="${t.id}">Töröl</button></div>`}).join(""):`<p class="muted">Erre a hónapra még nincs tétel.</p>`}</section>`;
 }
@@ -195,17 +195,17 @@ function savingsExport(){
 }
 function settingsView(){
   const s=state.settings;
-  const field=(id,label,value)=>`<div class="inner"><label>${label}</label><input id="${id}" inputmode="decimal" value="${value}"></div>`;
+  const field=(id,label,value)=>`<div class="inner"><label>${label}</label><input id="${id}" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${value}"></div>`;
   return`<section class="card"><div class="sect">Általános</div><label>Alapértelmezett felület indításkor</label>
   <div class="row">${[[0,"Rezsi"],[1,"Megtakarítás"],[2,"Utoljára használt"]].map(([v,n])=>`<button class="${s.alapertelmezett_felulet===v?"active":""}" data-act="default-module" data-v="${v}">${n}</button>`).join("")}</div>
   <div class="sect" style="margin-top:18px">Rezsi — egységárak</div><div class="grid grid3">${METERS.map(m=>field("price-"+m,`${ICONS[m]} ${NAMES[m]} (Ft/${UNITS[m]})`,state.prices[m])).join("")}</div>
   <div class="sect" style="margin-top:18px">Fix költségek</div><div class="grid grid3">${field("set-berleti","Bérleti díj (Ft)",s.berleti_dij)}${field("set-kozos","Közös költség (Ft)",s.kozos_koltseg)}${field("set-gazalap","🔥 Gáz alapár (Ft/hó)",s.gaz_alapar)}</div>
   <div class="sect" style="margin-top:18px">Rezsivédett éves keretek és emelt tarifák</div><div class="grid grid2">
-    <div class="inner"><strong>⚡ Villany</strong><label>Éves keret (kWh/év)</label><input id="set-keret-v" inputmode="decimal" value="${s.eves_keret_villany}"><label>Emelt ár (Ft/kWh)</label><input id="set-emelt-v" inputmode="decimal" value="${s.emelt_ar_villany}"></div>
-    <div class="inner"><strong>🔥 Gáz</strong><label>Éves keret (m³/év)</label><input id="set-keret-g" inputmode="decimal" value="${s.eves_keret_gaz}"><label>Emelt ár (Ft/m³)</label><input id="set-emelt-g" inputmode="decimal" value="${s.emelt_ar_gaz}"></div></div>
+    <div class="inner"><strong>⚡ Villany</strong><label>Éves keret (kWh/év)</label><input id="set-keret-v" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${s.eves_keret_villany}"><label>Emelt ár (Ft/kWh)</label><input id="set-emelt-v" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${s.emelt_ar_villany}"></div>
+    <div class="inner"><strong>🔥 Gáz</strong><label>Éves keret (m³/év)</label><input id="set-keret-g" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${s.eves_keret_gaz}"><label>Emelt ár (Ft/m³)</label><input id="set-emelt-g" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${s.emelt_ar_gaz}"></div></div>
   <div class="sect" style="margin-top:18px">Megtakarítás</div><div class="grid grid3">${field("set-m-cel","Éves megtakarítási cél (Ft)",state.savings.defaultAnnualGoal)}${field("set-m-nyito","Nyitó egyenleg (Ft)",state.savings.openingBalance)}${field("set-m-ev","Cél év",today.getFullYear())}</div>
-  <label>Rezsi cél hónap (ÉÉÉÉ-HH)</label><input id="set-fix-month" value="${ym(sel.y,sel.m)}">
-  <button class="primary" data-act="settings-save" style="width:100%;margin-top:14px">BEÁLLÍTÁSOK MENTÉSE</button></section>
+  <label>Rezsi cél hónap (ÉÉÉÉ-HH)</label><input id="set-fix-month" inputmode="numeric" enterkeyhint="done" autocomplete="off" value="${ym(sel.y,sel.m)}">
+  <div class="sticky-save"><button class="primary" data-act="settings-save">BEÁLLÍTÁSOK MENTÉSE</button></div></section>
   ${backupCard()}
   <section class="card"><h2>Alaphelyzet</h2><div class="row"><button class="danger" data-act="reset-rezsi">Rezsi adatok törlése</button><button class="danger" data-act="reset-savings">Megtakarítás törlése</button></div></section>`;
 }
@@ -241,7 +241,7 @@ function act(action,el){
     else if(action==="rezsi-del"){if(confirm("Törlöd ezt a bejegyzést?")){state.entries=state.entries.filter(e=>e.id!=el.dataset.id);save();status("Törölve");}}
     else if(action==="rezsi-edit"){
       const e=state.entries.find(x=>x.id==el.dataset.id);if(!e)return;
-      openDialog(`<h2>${ICONS[e.mero]} ${NAMES[e.mero]} módosítása</h2><label>Fogyasztás (${UNITS[e.mero]})</label><input id="edit-qty" inputmode="decimal" value="${e.fogyasztas}"><label>Egységár (Ft/${UNITS[e.mero]})</label><input id="edit-price" inputmode="decimal" value="${e.egysegar}"><div class="row" style="margin-top:14px"><button onclick="document.querySelector('#editDialog').close()">MÉGSE</button><button class="primary" id="edit-save">MENTÉS</button></div>`);
+      openDialog(`<h2>${ICONS[e.mero]} ${NAMES[e.mero]} módosítása</h2><label>Fogyasztás (${UNITS[e.mero]})</label><input id="edit-qty" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${e.fogyasztas}"><label>Egységár (Ft/${UNITS[e.mero]})</label><input id="edit-price" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${e.egysegar}"><div class="row" style="margin-top:14px"><button onclick="document.querySelector('#editDialog').close()">MÉGSE</button><button class="primary" id="edit-save">MENTÉS</button></div>`);
       $("#edit-save").onclick=()=>{try{const qty=parseNum($("#edit-qty").value),price=parseNum($("#edit-price").value);if(qty<0||price<0)throw Error("Negatív érték tilos");const c=tiered(e.ev,e.mero,qty,price,e.id);e.fogyasztas=qty;e.egysegar=c.egysegar;e.osszeg=c.osszeg;save();$("#editDialog").close();status("Módosítva");render();}catch(err){status(err.message,true);}};
       return;
     }
@@ -254,7 +254,7 @@ function act(action,el){
     else if(action==="m-del"){if(confirm("Törlöd ezt a tételt?")){state.savings.transactions=state.savings.transactions.filter(t=>t.id!=el.dataset.id);save();status("Törölve");}}
     else if(action==="m-edit"){
       const t=state.savings.transactions.find(x=>x.id==el.dataset.id);if(!t)return;
-      openDialog(`<h2>Tétel módosítása</h2><label>Típus</label><select id="edit-type"><option value="befizetes" ${t.tipus==="befizetes"?"selected":""}>+ Befizetés</option><option value="kivet" ${t.tipus==="kivet"?"selected":""}>— Kivét</option></select><label>Összeg (Ft)</label><input id="edit-amount" inputmode="decimal" value="${t.osszeg}"><label>Megjegyzés</label><input id="edit-note" value="${esc(t.megjegyzes)}"><div class="row" style="margin-top:14px"><button onclick="document.querySelector('#editDialog').close()">MÉGSE</button><button class="primary" id="edit-save">MENTÉS</button></div>`);
+      openDialog(`<h2>Tétel módosítása</h2><label>Típus</label><select id="edit-type"><option value="befizetes" ${t.tipus==="befizetes"?"selected":""}>+ Befizetés</option><option value="kivet" ${t.tipus==="kivet"?"selected":""}>— Kivét</option></select><label>Összeg (Ft)</label><input id="edit-amount" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${t.osszeg}"><label>Megjegyzés</label><input id="edit-note" enterkeyhint="done" autocomplete="off" value="${esc(t.megjegyzes)}"><div class="row" style="margin-top:14px"><button onclick="document.querySelector('#editDialog').close()">MÉGSE</button><button class="primary" id="edit-save">MENTÉS</button></div>`);
       $("#edit-save").onclick=()=>{try{const amount=parseNum($("#edit-amount").value);if(amount<=0)throw Error("Az összeg legyen nagyobb nullánál");t.tipus=$("#edit-type").value;t.osszeg=amount;t.megjegyzes=$("#edit-note").value.trim();save();$("#editDialog").close();status("Módosítva");render();}catch(err){status(err.message,true);}};
       return;
     }
@@ -296,5 +296,6 @@ $("#importFile").onchange=async e=>{
     save();status("Import kész");render();
   }catch(err){status(err.message,true);}finally{e.target.value="";}
 };
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target instanceof HTMLInputElement){e.preventDefault();e.target.blur();}});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 render();
